@@ -1,0 +1,8 @@
+[build]
+  # לא בונים כלום כי זה רק קובץ HTML, אבל זה שומר על סדר
+  command = "echo 'No build command needed'"
+  publish = "."
+
+[functions]
+  # אומר ל-Netlify שקבצי הפונקציה נמצאים בתיקייה הזו
+  directory = "netlify/functions"

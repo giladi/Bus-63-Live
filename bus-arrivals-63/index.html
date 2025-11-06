@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>קו 63 בזמן אמת</title>
+    <meta charset="UTF-8">
+    <style>
+        body { font-family: 'Arial', sans-serif; text-align: center; background-color: #f4f4f9; color: #333; }
+        .container { max-width: 800px; margin: 40px auto; background-color: white; padding: 20px; border-radius: 8px; box-shadow: 0 4px 8px rgba(0,0,0,0.1); }
+        h1 { color: #007bff; }
+        .stop { margin: 20px 0; border: 1px solid #ddd; padding: 15px; border-radius: 6px; }
+        h3 { color: #5cb85c; }
+        .time { font-size: 2.2em; font-weight: bold; color: #333; margin-top: 10px; }
+    </style>
+</head>
+<body>
+
+    <div class="container">
+        <h1>זמני הגעה לקו 63 (בזמן אמת)</h1>
+
+        <div class="stop" id="stop-13895">
+            <h3>1. ביה"ס חורב/עוזיאל (לכיוון תל אביב)</h3>
+            <p class="time">...טוען...</p>
+        </div>
+
+        <div class="stop" id="stop-49715">
+            <h3>2. ת.רק"ל יהודית/דרך מנחם בגין (לכיוון רמת גן)</h3>
+            <p class="time">...טוען...</p>
+        </div>
+    </div>
+
+    <script>
+        // ***יש להחליף את הכתובת הזו לאחר שתפרוס את הפונקציה שלך ב-Netlify***
+        // לדוגמה: 'https://my-bus-project-123.netlify.app/.netlify/functions/fetch-arrivals'
+        const NETLIFY_FUNCTION_BASE_URL = 'https://[כתובת האתר שלך].netlify.app/.netlify/functions/fetch-arrivals';
+
+        const STOPS = [
+            { id: '13895', name: 'חורב/עוזיאל' },
+            { id: '49715', name: 'ת.רק"ל יהודית' }
+        ];
+
+        async function updateArrivals(stopId) {
+            const container = document.querySelector(`#stop-${stopId} .time`);
+            container.innerText = 'טוען...';
+
+            try {
+                // הקריאה לפונקציית ה-Proxy ב-Netlify 
+                const response = await fetch(`${NETLIFY_FUNCTION_BASE_URL}?stopId=${stopId}`);
+                
+                if (!response.ok) {
+                    throw new Error(`שגיאה בשרת הפונקציה, סטטוס: ${response.status}`);
+                }
+                
+                const arrivals = await response.json();
+                
+                if (arrivals.length > 0) {
+                    const firstArrival = arrivals[0];
+                    container.innerText = firstArrival.time; // מציג את זמן ההגעה (למשל: '3 דקות')
+                } else {
+                    container.innerText = 'הקו אינו פעיל כעת או שעבר';
+                }
+
+            } catch (error) {
+                console.error("שגיאה בעדכון:", error);
+                container.innerText = 'שגיאה ברשת או בנתונים';
+            }
+        }
+
+        // טוען נתונים ראשוניים ומגדיר עדכון אוטומטי
+        STOPS.forEach(stop => updateArrivals(stop.id));
+
+        // מעדכן את הנתונים כל 60 שניות (דקה)
+        setInterval(() => {
+            STOPS.forEach(stop => updateArrivals(stop.id));
+        }, 60000); 
+    </script>
+</body>
+</html>

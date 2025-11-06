@@ -1,0 +1,8 @@
+{
+  "name": "bus-arrivals-scraper",
+  "version": "1.0.0",
+  "description": "Scrapes bus arrivals for line 63",
+  "dependencies": {
+    "axios": "^1.6.8"
+  }
+}
