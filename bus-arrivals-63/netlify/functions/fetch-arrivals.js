@@ -1,26 +1,30 @@
 const axios = require('axios');
 
 exports.handler = async (event, context) => {
-    // קבלת מזהה התחנה מהאתר הקטן שלנו
+    // ... (קבלת stopId והגדרת API_URL ו-payload נשארים זהים)
     const { stopId } = event.queryStringParameters;
     
     if (!stopId) {
         return { statusCode: 400, body: JSON.stringify({ error: 'Missing stopId parameter' }) };
     }
     
-    // כתובת ה-API של האתר BusNearby שבו אנחנו "מגרדים" את הנתונים
     const API_URL = 'https://busnearby.co.il/api/Arrival/GetNextStops';
-    // הנתונים שאנחנו שולחים לשרת החיצוני
     const payload = { 
         StopId: parseInt(stopId) 
     };
 
     try {
-        // שליחת הבקשה לשרת החיצוני דרך ה-Proxy
-        const response = await axios.post(API_URL, payload);
+        // ***השינוי כאן: הוספת כותרת 'User-Agent'***
+        const response = await axios.post(API_URL, payload, {
+            headers: {
+                // גורם לבקשה להיראות כמו דפדפן רגיל
+                'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/91.0.4472.124 Safari/537.36'
+            }
+        });
+        
         const data = response.data;
 
-        // סינון רק לקו 63 ועיבוד הנתונים לפורמט פשוט יותר
+        // ... (שאר הקוד נשאר זהה)
         const line63Arrivals = data.LineArrivals
             .filter(line => line.Line.LineNumber === 63)
             .map(line => ({
@@ -28,7 +32,6 @@ exports.handler = async (event, context) => {
                 route: line.Line.Destination
             }));
             
-        // מחזיר את הנתונים לאתר שלנו ומאפשר CORS
         return {
             statusCode: 200,
             headers: {
@@ -38,10 +41,10 @@ exports.handler = async (event, context) => {
             body: JSON.stringify(line63Arrivals)
         };
     } catch (error) {
-        console.error("Error fetching data:", error);
+        console.error("Error fetching data:", error.message); // הדפסת הודעת שגיאה מפורטת
         return {
             statusCode: 500,
-            body: JSON.stringify({ error: 'Failed to fetch external data' })
+            body: JSON.stringify({ error: 'Failed to fetch external data or internal server error' })
         };
     }
 };
